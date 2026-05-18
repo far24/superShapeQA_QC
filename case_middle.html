@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case 1: Roundabout in Middle of Chain</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style type="text/tailwindcss">
+        body { @apply bg-slate-950 text-slate-100 p-6 font-sans antialiased; }
+        .dashboard-grid { @apply max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6; }
+        .app-panel { @apply bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl flex flex-col h-full; }
+        .panel-header { @apply border-b border-slate-800 pb-3 mb-4 text-sm font-bold tracking-wider text-slate-400 uppercase; }
+        .form-group { @apply flex items-center justify-between mb-2.5 text-xs; }
+        .field-label { @apply text-slate-400 font-medium pr-2; }
+        .input-control { @apply bg-slate-950 border border-slate-800 rounded px-2 py-1 w-28 text-right font-mono text-white focus:border-amber-500 focus:outline-none transition-colors; }
+        .matrix-table { @apply w-full text-left border-collapse text-xs; }
+        .matrix-table th { @apply bg-slate-950 text-slate-400 px-3 py-2.5 font-semibold border-b border-slate-800; }
+        .matrix-table td { @apply px-3 py-2 border-b border-slate-900 font-mono; }
+        .row-inspect-active { @apply bg-slate-800/80 font-bold border-l-2 border-amber-500; }
+    </style>
+</head>
+<body>
+
+    <header class="max-w-7xl mx-auto mb-6 flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-white">Case 1: Roundabout in Middle (4 Stations)</h1>
+            <p class="text-xs text-slate-400 mt-1">Full Runway Profile • Dynamic Approach & Departure Calculations</p>
+        </div>
+        <a href="index.html" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded font-medium border border-slate-700/50">&larr; Back to Hub</a>
+    </header>
+
+    <main class="dashboard-grid">
+        <!-- CONTROLS PANEL -->
+        <section class="app-panel lg:col-span-1">
+            <div class="panel-header text-amber-400">Geometry Inputs</div>
+            
+            <div class="space-y-5 flex-1 overflow-y-auto pr-1">
+                <div class="border-b border-slate-800 pb-4">
+                    <h3 class="text-xs font-bold text-amber-400 mb-2.5 tracking-wide uppercase">Unified Stations</h3>
+                    <div class="form-group"><span class="field-label">Project Begin Station</span><input type="text" id="stMasterBegin" class="input-control" value="10+00"></div>
+                    <div class="form-group"><span class="field-label text-slate-300">RAB Back Interface St</span><input type="text" id="stMasterRABBack" class="input-control" value="12+00"></div>
+                    <div class="form-group"><span class="field-label text-slate-300">RAB Ahead Interface St</span><input type="text" id="stMasterRABAhead" class="input-control" value="13+50"></div>
+                    <div class="form-group"><span class="field-label">Project End Station</span><input type="text" id="stMasterEnd" class="input-control" value="15+50"></div>
+                </div>
+
+                <div class="border-b border-slate-800 pb-4">
+                    <h3 class="text-xs font-bold text-rose-400 mb-2.5 tracking-wide uppercase">Left Cross-Slope Profile</h3>
+                    <div class="form-group"><span class="field-label text-rose-400/80">Project Begin Slope (%)</span><input type="number" id="slopeLeftBegin" class="input-control" value="-2.0" step="0.1"></div>
+                    <div class="form-group"><span class="field-label text-rose-300">RAB Back Slope (%)</span><input type="number" id="slopeLeftRABBack" class="input-control" value="2.5" step="0.1"></div>
+                    <div class="form-group"><span class="field-label text-rose-300">RAB Ahead Slope (%)</span><input type="number" id="slopeLeftRABAhead" class="input-control" value="1.5" step="0.1"></div>
+                    <div class="form-group"><span class="field-label text-rose-400/80">Project End Slope (%)</span><input type="number" id="slopeLeftEndUser" class="input-control" value="-2.0" step="0.1"></div>
+                    <div class="form-group"><span class="field-label text-slate-400">Design Gradient (G<sub>max</sub>)</span><input type="number" id="userGradLeft" class="input-control" value="0.70" step="0.01"></div>
+                </div>
+
+                <div class="border-b border-slate-800 pb-4">
+                    <h3 class="text-xs font-bold text-sky-400 mb-2.5 tracking-wide uppercase">Right Cross-Slope Profile</h3>
+                    <div class="form-group"><span class="field-label text-sky-400/80">Project Begin Slope (%)</span><input type="number" id="slopeRightBegin" class="input-control" value="-2.0" step="0.1"></div>
+                    <div class="form-group"><span class="field-label text-sky-300">RAB Back Slope (%)</span><input type="number" id="slopeRightRABBack" class="input-control" value="-2.5" step="0.1"></div>
+                    <div class="form-group"><span class="field-label text-sky-300">RAB Ahead Slope (%)</span><input type="number" id="slopeRightRABAhead" class="input-control" value="-1.8" step="0.1"></div>
+                    <div class="form-group"><span class="field-label text-sky-400/80">Project End Slope (%)</span><input type="number" id="slopeRightEndUser" class="input-control" value="-2.0" step="0.1"></div>
+                    <div class="form-group"><span class="field-label text-slate-400">Design Gradient (G<sub>max</sub>)</span><input type="number" id="userGradRight" class="input-control" value="0.74" step="0.01"></div>
+                </div>
+
+                <div>
+                    <h3 class="text-xs font-bold text-slate-400 mb-2 tracking-wide uppercase">Cross-Section Dimensions</h3>
+                    <div class="form-group">
+                        <span class="field-label">Lane Width / Count</span>
+                        <div class="flex gap-1">
+                            <input type="number" id="laneWidth" class="input-control !w-14 text-center" value="12">
+                            <input type="number" id="laneCount" class="input-control !w-13 text-center" value="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISUAL PANES PANEL -->
+        <section class="app-panel lg:col-span-2">
+            <div class="panel-header text-amber-400">Profile Interface Inspection</div>
+            
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-3.5 mb-4">
+                <div class="flex items-center justify-between text-xs font-semibold">
+                    <span class="text-slate-400">Dynamic Station Cross-Section Scanner:</span>
+                    <span id="stationReadout" class="text-amber-400 font-mono tracking-widest text-sm bg-slate-900 px-2 py-0.5 rounded border border-slate-800">10+00</span>
+                </div>
+                <input type="range" id="stationSlider" min="1000" max="1600" value="1000" step="0.01" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer mt-3 accent-amber-500">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div class="bg-slate-950/50 border border-slate-800 rounded-lg p-3">
+                    <div class="text-[11px] font-bold text-rose-400 text-center uppercase tracking-wider mb-2">Left Profile View</div>
+                    <canvas id="canvasLeft" width="430" height="180" class="w-full h-auto bg-slate-950 rounded border border-slate-900"></canvas>
+                </div>
+                <div class="bg-slate-950/50 border border-slate-800 rounded-lg p-3">
+                    <div class="text-[11px] font-bold text-sky-400 text-center uppercase tracking-wider mb-2">Right Profile View</div>
+                    <canvas id="canvasRight" width="430" height="180" class="w-full h-auto bg-slate-950 rounded border border-slate-900"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-slate-950/50 border border-slate-800 rounded-lg p-3 flex-1 flex flex-col">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Continuous Corridor Extrusion Assembly</div>
+                <canvas id="canvas3D" width="880" height="250" class="w-full flex-1 bg-slate-950 rounded border border-slate-900"></canvas>
+            </div>
+        </section>
+
+        <!-- DATA MATRIX -->
+        <section class="app-panel lg:col-span-3">
+            <div class="panel-header text-emerald-400">Unified Continuous Runway Data Matrix</div>
+            <div class="overflow-y-auto max-h-[250px] border border-slate-800 rounded-lg bg-slate-950">
+                <table class="matrix-table">
+                    <thead>
+                        <tr>
+                            <th>Station Point</th>
+                            <th class="text-rose-400">Left Cross-Slope Profile (e)</th>
+                            <th class="text-sky-400">Right Cross-Slope Profile (e)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            
+            <div class="mt-3 grid grid-cols-2 md:grid-cols-4 gap-4 text-[10px] text-slate-500 font-mono border-t border-slate-800 pt-3">
+                <div>Left Runoffs (L<sub>r-back</sub> / L<sub>r-ahead</sub>): <span id="outLenLeft" class="text-rose-400 font-bold">0.00'</span></div>
+                <div>Left Baseline Targets: <span id="outEndLeft" class="text-slate-300 font-bold">0+00</span></div>
+                <div>Right Runoffs (L<sub>r-back</sub> / L<sub>r-ahead</sub>): <span id="outLenRight" class="text-sky-400 font-bold">0.00'</span></div>
+                <div>Right Baseline Targets: <span id="outEndRight" class="text-slate-300 font-bold">0+00</span></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="middle_engine.js"></script>
+</body>
+</html>
